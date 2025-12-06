@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LC膜术师 H5</title>
+<style>
+/* 基础样式 */
+.hidden { display: none !important; }
+.card { margin: 10px; padding: 15px; border: 1px solid #eee; border-radius: 8px; }
+.field { margin: 10px 0; }
+.field input, .field select { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ddd; border-radius: 4px; }
+.actions { margin: 20px 0; display: flex; gap: 10px; flex-wrap: wrap; }
+.actions button { padding: 8px 15px; cursor: pointer; border: none; border-radius: 4px; background: #007bff; color: #fff; }
+.actions button:hover { background: #0056b3; }
+.inline { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.step { margin: 10px 0; }
+.topbar { background: #f8f9fa; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; }
+.nav button { margin: 0 5px; padding: 5px 10px; }
+#order-list { list-style: none; padding: 0; margin: 10px 0; }
+#order-list li { padding: 10px; border: 1px solid #eee; margin: 5px 0; border-radius: 4px; cursor: pointer; }
+#order-list li:hover { background: #f8f9fa; }
+.filters { display: flex; gap: 10px; margin: 10px 0; flex-wrap: wrap; align-items: center; }
+.filters input, .filters select { padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+/* 注册页样式补充 */
+.link-btn { color: #007bff; cursor: pointer; background: none; border: none; padding: 0; font-size: 14px; }
+.link-btn:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">LC膜术师</div>
+  <nav class="nav">
+    <button data-route="home">首页</button>
+    <button data-route="order-register">工单登记</button>
+    <button data-route="orders">工单查询</button>
+    <button data-route="mine">我的</button>
+  </nav>
+</header>
+<main>
+  <!-- 登录页 -->
+  <section id="section-login" class="card">
+    <h2>登录</h2>
+    <div class="field"><input id="login-phone" type="tel" placeholder="手机号"></div>
+    <div class="field inline">
+      <input id="login-password" type="password" placeholder="密码">
+      <button id="btn-toggle-pwd" type="button">显示</button>
+    </div>
+    <div class="field inline">
+      <label><input id="login-remember" type="checkbox"> 记住我</label>
+      <button id="btn-forgot" type="button" class="link-btn">忘记密码</button>
+    </div>
+    <div class="actions">
+      <button id="btn-login">登录</button>
+      <button id="btn-go-register" class="link-btn">还没有账号？立即注册</button>
+    </div>
+  </section>
+
+  <!-- 注册页（新增） -->
+  <section id="section-register" class="card hidden">
+    <h2>用户注册</h2>
+    <div class="field"><input id="reg-phone" type="tel" placeholder="请输入手机号"></div>
+    <div class="field inline">
+      <input id="reg-code" type="text" placeholder="请输入验证码" style="width: 60%;">
+      <button id="btn-get-code">获取验证码</button>
+    </div>
+    <div class="field"><input id="reg-pwd" type="password" placeholder="请设置密码（6-16位）"></div>
+    <div class="field"><input id="reg-pwd-confirm" type="password" placeholder="请确认密码"></div>
+    <div class="actions">
+      <button id="btn-register">注册</button>
+      <button id="btn-go-login" class="link-btn">已有账号？返回登录</button>
+    </div>
+  </section>
+
+  <!-- 首页 -->
+  <section id="section-home" class="card hidden">
+    <h2>首页</h2>
+    <div class="actions">
+      <button data-route="order-register">工单登记</button>
+      <button data-route="orders">工单查询</button>
+    </div>
+  </section>
+
+  <!-- 工单登记页 -->
+  <section id="section-order-register" class="card hidden">
+    <h2>工单登记 步骤<span id="reg-step">1</span>/8</h2>
+    <div id="reg-step-1" class="step">
+      <div class="field"><input data-k="car_owner" placeholder="车主姓名"></div>
+      <div class="field"><input data-k="owner_phone" placeholder="联系电话"></div>
+      <div class="field"><input data-k="license_plate" placeholder="车牌号"></div>
+    </div>
+    <div id="reg-step-2" class="step hidden">
+      <div class="field"><input data-k="car_model" placeholder="车型"></div>
+      <div class="field"><input data-k="car_color" placeholder="颜色"></div>
+      <div class="field"><input data-k="vin" placeholder="VIN"></div>
+    </div>
+    <div id="reg-step-3" class="step hidden">
+      <div class="field"><input data-k="appoint_date" type="date" placeholder="预约日期"></div>
+      <div class="field"><select id="service-type" data-k="service_type"><option>新贴</option><option>重贴</option></select></div>
+      <div class="field"><input data-k="remarks" placeholder="备注"></div>
+    </div>
+    <div id="reg-step-4" class="step hidden">
+      <div class="field"><select id="product-type" data-k="product_type"><option>FY亮膜全车</option><option>其他类型</option></select></div>
+      <div class="field"><input data-k="temperature" type="number" step="0.1" placeholder="气温℃"></div>
+      <div class="field"><input data-k="humidity" type="number" placeholder="湿度%"></div>
+      <div class="field"><input data-k="construct_date" type="date" placeholder="施工日期"></div>
+      <div class="field"><input data-k="construct_person" placeholder="施工人员"></div>
+    </div>
+    <div id="reg-step-5" class="step hidden">
+      <div class="field"><input data-k="primer_start" type="time" placeholder="底涂开始"></div>
+      <div class="field"><input data-k="primer_end" type="time" placeholder="底涂结束"></div>
+      <div id="primer-materials"><input data-k="primer_materials" placeholder="底涂材料"></div>
+    </div>
+    <div id="reg-step-6" class="step hidden">
+      <div class="field"><input data-k="middle_coat_start" type="time" placeholder="中涂开始"></div>
+      <div class="field"><input data-k="middle_coat_end" type="time" placeholder="中涂结束"></div>
+      <div class="field"><select data-k="middle_bleaching_index"><option value="0">正常</option><option value="1">异常</option></select></div>
+      <div class="field"><input data-k="middle_bake_time" type="number" placeholder="中涂烘烤min"></div>
+      <div class="field"><input data-k="middle_cool_time" type="number" placeholder="中涂降温min"></div>
+      <div class="field"><select data-k="middle_sanding_index"><option value="0">否</option><option value="1">是</option></select></div>
+      <div class="field"><select data-k="middle_cleaning_index"><option value="0">未清洁</option><option value="1">已清洁</option></select></div>
+      <div class="field"><input data-k="color_name" placeholder="色漆颜色"></div>
+      <div class="field"><input data-k="color_bake_time" type="number" placeholder="色漆烘烤min"></div>
+      <div class="field"><input data-k="color_cool_time" type="number" placeholder="色漆降温min"></div>
+      <h3>面涂层1</h3>
+      <div class="field"><select data-k="top1_bleaching_index"><option value="0">正常</option><option value="1">异常</option></select></div>
+      <div class="field"><input data-k="top1_bake_time" type="number" placeholder="烘烤min"></div>
+      <div class="field"><input data-k="top1_cool_time" type="number" placeholder="降温min"></div>
+      <h3>面涂层2</h3>
+      <div class="field"><select data-k="top2_bleaching_index"><option value="0">正常</option><option value="1">异常</option></select></div>
+      <div class="field"><input data-k="top2_bake_time" type="number" placeholder="烘烤min"></div>
+      <div class="field"><input data-k="top2_cool_time" type="number" placeholder="降温min"></div>
+      <h3>后续处理</h3>
+      <div class="field"><select data-k="post_remove_masking"><option value="0">否</option><option value="1">是</option></select></div>
+      <div class="field"><select data-k="post_sanding"><option value="0">否</option><option value="1">是</option></select></div>
+      <div class="field"><select data-k="post_polishing"><option value="0">否</option><option value="1">是</option></select></div>
+      <div class="field"><input data-k="post_other" placeholder="其他处理"></div>
+    </div>
+    <div id="reg-step-7" class="step hidden">
+      <div id="thickness-list"><input data-k="thickness_list" placeholder="膜厚数据（如：1.2,1.3）"></div>
+    </div>
+    <div id="reg-step-8" class="step hidden">
+      <div id="materials-use"><input data-k="materials_use" placeholder="耗材使用情况"></div>
+    </div>
+    <div class="actions">
+      <button id="btn-prev">上一步</button>
+      <button id="btn-next">下一步</button>
+      <button id="btn-preview">预览</button>
+      <button id="btn-submit">提交</button>
+    </div>
+  </section>
+
+  <!-- 工单查询页 -->
+  <section id="section-orders" class="card hidden">
+    <h2>工单查询</h2>
+    <div class="filters">
+      <input id="f-start" type="date" placeholder="开始日期">
+      <input id="f-end" type="date" placeholder="结束日期">
+      <select id="f-status"><option value="all">全部</option><option value="pending">待审核</option><option value="completed">已完成</option><option value="cancelled">已取消</option></select>
+      <button id="btn-search">查询</button>
+    </div>
+    <ul id="order-list"></ul>
+  </section>
+
+  <!-- 工单详情页 -->
+  <section id="section-order-detail" class="card hidden">
+    <h2>工单详情</h2>
+    <div id="order-detail"></div>
+    <div class="actions"><button id="btn-export">导出Excel</button></div>
+  </section>
+
+  <!-- 我的页面 -->
+  <section id="section-mine" class="card hidden">
+    <h2>我的</h2>
+    <div id="store-info">当前登录：13800138000</div>
+    <h3>修改密码</h3>
+    <div class="field"><input id="old-pwd" type="password" placeholder="原密码"></div>
+    <div class="field"><input id="new-pwd" type="password" placeholder="新密码"></div>
+    <div class="actions"><button id="btn-change-pwd">修改密码</button></div>
+  </section>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // ========== 全局变量：存储用户数据+工单数据（localStorage持久化） ==========
+  let userList = JSON.parse(localStorage.getItem('lc_users')) || []; // 新增用户列表
+  let orderList = JSON.parse(localStorage.getItem('lc_orders')) || [];
+  let currentUser = null; // 当前登录用户
+
+  // 初始化：默认添加测试账号（13800138000/123456AB）
+  if (userList.length === 0) {
+    userList.push({ phone: '13800138000', pwd: '123456AB' });
+    saveUsers();
+  }
+
+  // 保存用户数据到本地
+  function saveUsers() {
+    localStorage.setItem('lc_users', JSON.stringify(userList));
+  }
+  // 保存工单数据到本地
+  function saveOrders() {
+    localStorage.setItem('lc_orders', JSON.stringify(orderList));
+  }
+
+  // ========== 1. 登录&注册 切换逻辑（新增） ==========
+  // 登录页 → 注册页
+  document.getElementById('btn-go-register').addEventListener('click', function() {
+    document.getElementById('section-login').classList.add('hidden');
+    document.getElementById('section-register').classList.remove('hidden');
+  });
+  // 注册页 → 登录页
+  document.getElementById('btn-go-login').addEventListener('click', function() {
+    document.getElementById('section-register').classList.add('hidden');
+    document.getElementById('section-login').classList.remove('hidden');
+  });
+
+  // ========== 2. 注册功能（核心新增） ==========
+  let isCodeSending = false; // 防止重复发送验证码
+  // 获取验证码
+  document.getElementById('btn-get-code').addEventListener('click', function() {
+    const phone = document.getElementById('reg-phone').value.trim();
+    if (!phone) {
+      alert('❌ 请输入手机号');
+      return;
+    }
+    if (!/^1[3-9]\d{9}$/.test(phone)) {
+      alert('❌ 请输入正确的手机号');
+      return;
+    }
+    if (isCodeSending) return;
+
+    // 模拟验证码发送（实际项目需对接后端接口）
+    isCodeSending = true;
+    let count = 60;
+    this.textContent = `重新获取(${count}s)`;
+    const timer = setInterval(() => {
+      count--;
+      this.textContent = `重新获取(${count}s)`;
+      if (count <= 0) {
+        clearInterval(timer);
+        this.textContent = '获取验证码';
+        isCodeSending = false;
+      }
+    }, 1000);
+    alert('✅ 验证码已发送：123456（测试用）');
+  });
+
+  // 注册按钮逻辑
+  document.getElementById('btn-register').addEventListener('click', function() {
+    const phone = document.getElementById('reg-phone').value.trim();
+    const code = document.getElementById('reg-code').value.trim();
+    const pwd = document.getElementById('reg-pwd').value.trim();
+    const pwdConfirm = document.getElementById('reg-pwd-confirm').value.trim();
+
+    // 校验规则
+    if (!phone) { alert('❌ 请输入手机号'); return; }
+    if (!/^1[3-9]\d{9}$/.test(phone)) { alert('❌ 请输入正确的手机号'); return; }
+    if (code !== '123456') { alert('❌ 验证码错误（测试码：123456）'); return; }
+    if (pwd.length < 6 || pwd.length > 16) { alert('❌ 密码请设置为6-16位'); return; }
+    if (pwd !== pwdConfirm) { alert('❌ 两次密码输入不一致'); return; }
+    if (userList.some(u => u.phone === phone)) { alert('❌ 该手机号已注册'); return; }
+
+    // 注册成功：添加用户+返回登录页
+    userList.push({ phone, pwd });
+    saveUsers();
+    alert('🎉 注册成功！请返回登录');
+    document.getElementById('section-register').classList.add('hidden');
+    document.getElementById('section-login').classList.remove('hidden');
+    // 清空注册表单
+    document.getElementById('reg-phone').value = '';
+    document.getElementById('reg-code').value = '';
+    document.getElementById('reg-pwd').value = '';
+    document.getElementById('reg-pwd-confirm').value = '';
+  });
+
+  // ========== 3. 登录功能（优化：支持所有注册用户） ==========
+  let isLoginProcessing = false;
+  // 密码显隐
+  document.getElementById('btn-toggle-pwd').addEventListener('click', function(e) {
+    e.stopPropagation();
+    const pwdInput = document.getElementById('login-password');
+    pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
+    this.textContent = pwdInput.type === 'password' ? '显示' : '隐藏';
+  });
+
+  // 登录按钮
+  document.getElementById('btn-login').addEventListener('click', function(e) {
+    e.stopPropagation();
+    if (isLoginProcessing) return;
+    isLoginProcessing = true;
+
+    const phone = document.getElementById('login-phone').value.trim();
+    const password = document.getElementById('login-password').value.trim();
+    
+    if (!phone) {
+      alert('❌ 请输入手机号');
+    } else if (!password) {
+      alert('❌ 请输入密码');
+    } else {
+      // 校验用户是否存在
+      const user = userList.find(u => u.phone === phone && u.pwd === password);
+      if (user) {
+        currentUser = user;
+        alert('🎉 登录成功！');
+        // 更新“我的”页面的登录信息
+        document.getElementById('store-info').textContent = `当前登录：${phone}`;
+        showSection('home');
+      } else {
+        alert('❌ 登录失败：手机号或密码错误');
+      }
+    }
+
+    setTimeout(() => {
+      isLoginProcessing = false;
+    }, 500);
+  });
+
+  // ========== 4. 页面路由切换 ==========
+  document.querySelectorAll('[data-route]').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const route = this.getAttribute('data-route');
+      showSection(route);
+    });
+  });
+
+  function showSection(sectionName) {
+    // 未登录时，除了登录/注册页，其他页面都跳转到登录页
+    if (!currentUser && !['login', 'register'].includes(sectionName)) {
+      alert('⚠️ 请先登录！');
+      document.getElementById('section-login').classList.remove('hidden');
+      document.querySelectorAll('main > section').forEach(sec => {
+        if (sec.id !== 'section-login') sec.classList.add('hidden');
+      });
+      return;
+    }
+
+    document.querySelectorAll('main > section').forEach(sec => {
+      sec.classList.add('hidden');
+    });
+    const targetSec = document.getElementById(`section-${sectionName}`);
+    if (targetSec) {
+      targetSec.classList.remove('hidden');
+      if (sectionName === 'order-register') {
+        showRegStep(1);
+      } else if (sectionName === 'orders') {
+        searchOrders();
+      }
+    }
+  }
+
+  // ========== 5. 工单登记步骤切换 ==========
+  let currentRegStep = 1;
+  document.getElementById('btn-next').addEventListener('click', function() {
+    if (currentRegStep < 8) {
+      currentRegStep++;
+      showRegStep(currentRegStep);
+      document.getElementById('reg-step').textContent = currentRegStep;
+    }
+  });
+
+  document.getElementById('btn-prev').addEventListener('click', function() {
+    if (currentRegStep > 1) {
+      currentRegStep--;
+      showRegStep(currentRegStep);
+      document.getElementById('reg-step').textContent = currentRegStep;
+    }
+  });
+
+  // 显示指定步骤（严格匹配步骤与内容）
+  function showRegStep(stepNum) {
+    document.querySelectorAll('.step').forEach(step => {
+      step.classList.add('hidden');
+    });
+    const stepContentMap = {
+      1: 'reg-step-1', 2: 'reg-step-2', 3: 'reg-step-3', 4: 'reg-step-4',
+      5: 'reg-step-5', 6: 'reg-step-6', 7: 'reg-step-7', 8: 'reg-step-8'
+    };
+    const targetStepId = stepContentMap[stepNum];
+    const targetStep = document.getElementById(targetStepId);
+    if (targetStep) targetStep.classList.remove('hidden');
+    document.getElementById('reg-step').textContent = stepNum;
+  }
+
+  // ========== 6. 工单提交&查询&详情 ==========
+  // 工单预览
+  document.getElementById('btn-preview').addEventListener('click', function() {
+    const orderData = collectOrderData();
+    let previewText = "📋 工单预览：\n";
+    for (const [key, value] of Object.entries(orderData)) {
+      previewText += `${key.replace('_', ' ')}：${value || '未填写'}\n`;
+    }
+    alert(previewText);
+  });
+
+  // 工单提交
+  document.getElementById('btn-submit').addEventListener('click', function() {
+    const orderData = collectOrderData();
+    const orderId = 'LC' + Date.now();
+    const fullOrder = {
+      id: orderId,
+      createTime: new Date().toLocaleString(),
+      status: 'pending',
+      creator: currentUser.phone, // 关联当前登录用户
+      ...orderData
+    };
+    orderList.push(fullOrder);
+    saveOrders();
+    alert(`✅ 工单提交成功！\n工单编号：${orderId}`);
+    showSection('home');
+  });
+
+  // 收集工单数据
+  function collectOrderData() {
+    const data = {};
+    document.querySelectorAll('[data-k]').forEach(el => {
+      data[el.getAttribute('data-k')] = el.value.trim();
+    });
+    return data;
+  }
+
+  // 工单查询
+  document.getElementById('btn-search').addEventListener('click', function() {
+    searchOrders();
+  });
+
+  function searchOrders() {
+    const startDate = document.getElementById('f-start').value;
+    const endDate = document.getElementById('f-end').value;
+    const status = document.getElementById('f-status').value;
+
+    let filteredOrders = [...orderList].filter(o => o.creator === currentUser.phone); // 只查自己的工单
+
+    if (startDate || endDate) {
+      filteredOrders = filteredOrders.filter(order => {
+        const orderDate = new Date(order.createTime).toISOString().split('T')[0];
+        return (!startDate || orderDate >= startDate) && (!endDate || orderDate <= endDate);
+      });
+    }
+    if (status !== 'all') {
+      filteredOrders = filteredOrders.filter(order => order.status === status);
+    }
+    renderOrderList(filteredOrders);
+  }
+
+  // 渲染工单列表
+  function renderOrderList(orders) {
+    const listEl = document.getElementById('order-list');
+    listEl.innerHTML = '';
+    if (orders.length === 0) {
+      listEl.innerHTML = '<li style="color:#999;">暂无工单数据</li>';
+      return;
+    }
+    orders.forEach(order => {
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <strong>工单编号：${order.id}</strong><br>
+        车主：${order.car_owner || '未知'} | 车牌号：${order.license_plate || '未知'}<br>
+        提交时间：${order.createTime} | 状态：${getStatusText(order.status)}
+      `;
+      li.addEventListener('click', () => showOrderDetail(order));
+      listEl.appendChild(li);
+    });
+  }
+
+  // 状态文本转换
+  function getStatusText(status) {
+    const statusMap = { pending: '待审核', completed: '已完成', cancelled: '已取消' };
+    return statusMap[status] || '未知';
+  }
+
+  // 工单详情
+  function showOrderDetail(order) {
+    const detailEl = document.getElementById('order-detail');
+    let detailHtml = '<div style="line-height: 1.8;">';
+    detailHtml += `<h3>工单编号：${order.id}</h3>`;
+    detailHtml += `<p>提交人：${order.creator}</p>`;
+    detailHtml += `<p>提交时间：${order.createTime}</p>`;
+    detailHtml += `<p>状态：<span style="color:${order.status === 'pending' ? '#ff9800' : order.status === 'completed' ? '#4caf50' : '#f44336'}">${getStatusText(order.status)}</span></p>`;
+    detailHtml += `<p><strong>车主信息</strong><br>姓名：${order.car_owner || '未填写'} | 电话：${order.owner_phone || '未填写'} | 车牌号：${order.license_plate || '未填写'}</p>`;
+    detailHtml += `<p><strong>车辆信息</strong><br>车型：${order.car_model || '未填写'} | 颜色：${order.car_color || '未填写'} | VIN：${order.vin || '未填写'}</p>`;
+    detailHtml += `<p><strong>施工信息</strong><br>施工日期：${order.construct_date || '未填写'} | 施工人员：${order.construct_person || '未填写'} | 服务类型：${order.service_type || '未填写'}</p>`;
+    detailHtml += `<p><strong>备注</strong>：${order.remarks || '无'}</p>`;
+    detailHtml += '</div>';
+    detailEl.innerHTML = detailHtml;
+    showSection('order-detail');
+  }
+
+  // ========== 7. 其他功能：修改密码+导出 ==========
+  document.getElementById('btn-change-pwd').addEventListener('click', function() {
+    const oldPwd = document.getElementById('old-pwd').value;
+    const newPwd = document.getElementById('new-pwd').value;
+    if (!oldPwd) { alert('❌ 请输入原密码'); return; }
+    if (!newPwd) { alert('❌ 请输入新密码'); return; }
+    if (currentUser.pwd !== oldPwd) { alert('❌ 原密码错误'); return; }
+    
+    // 修改当前用户密码
+    currentUser.pwd = newPwd;
+    // 更新用户列表
+    userList = userList.map(u => u.phone === currentUser.phone ? currentUser : u);
+    saveUsers();
+    alert('🔐 密码修改成功！');
+    document.getElementById('old-pwd').value = '';
+    document.getElementById('new-pwd').value = '';
+  });
+
+  document.getElementById('btn-export').addEventListener('click', function() {
+    alert('📥 工单详情已导出为Excel（模拟）');
+  });
+});
+</script>
+</body>
+</html>
